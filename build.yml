@@ -90,7 +90,7 @@ docker-targets:
       from: debian:trixie
       python: python3
     output: deb
-    matrix: ['amd64']
+    matrix: ['amd64', 'arm64']
     depend: >
       ca-certificates
       fontconfig
