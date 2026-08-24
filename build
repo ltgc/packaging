@@ -68,9 +68,16 @@ def docker_images(config, targets, force):
         image = prefix+name
         args  = ' '.join('--build-arg %s=%s' % a for a in params['args'].items())
         if force or image not in images:
+            platform = params.get('platform') or 'linux/amd64'
             if 'from' in params.get('args', {}):
-                pull(params['args']['from'], params.get('platform') or 'linux/amd64')
-            shell('docker build -f %s %s -t %s docker/' % (params['source'], args, image))
+                pull(params['args']['from'], platform)
+            # --platform must be passed explicitly: without it, the default
+            # buildx builder resolves multi-arch base image references (e.g.
+            # "debian:trixie") against the *host's* native platform rather
+            # than honoring the arch-specific image pulled above, silently
+            # producing a wrong-architecture image (e.g. an amd64 image for
+            # an "arm64" target).
+            shell('docker build --platform %s -f %s %s -t %s docker/' % (platform, params['source'], args, image))
 
 def get_version(src_dir, iteration):
     rel_ver = open(os.path.join(src_dir, 'VERSION'), 'r').read().strip()
