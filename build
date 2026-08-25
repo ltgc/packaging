@@ -43,10 +43,10 @@ def docker_images(config, targets, force):
     def pull(image, platform):
         if image in images:
             shell('docker rmi -f %s' % image)
-        if platform != 'linux/amd64':
-            if output('docker version --format "{{.Server.Experimental}}"') != 'true':
-                message('Could not detect experimental: true in docker daemon, aborting.')
-                sys.exit(1)
+        # `docker pull --platform` for a non-default platform no longer
+        # requires the daemon's experimental flag on modern Docker (this
+        # used to be gated behind experimental mode in older Docker CLI
+        # releases); no need to check/require it here anymore.
         shell('docker pull --platform %s %s' % (platform or 'linux/amd64', image))
 
     started_qemu = None
